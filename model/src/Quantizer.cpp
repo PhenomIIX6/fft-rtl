@@ -8,5 +8,5 @@ Quantizer::Quantizer(uint32_t width, uint32_t intWidth) {
 }
 
 uint64_t Quantizer::toCode(double value) const {
-    return (uint64_t)nearbyint(value * scale);
+    return (uint64_t)(int64_t)nearbyint(value * scale);
 }

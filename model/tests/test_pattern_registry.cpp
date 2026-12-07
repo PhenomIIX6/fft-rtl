@@ -6,13 +6,13 @@ namespace {
     class SineLike : public ISignal {
     public:
         void createSignal(const SignalParams&) override {}
-        double next() override { return 0.0; }
+        Sample next() override { return Sample{}; }
     };
 
     class SquareLike : public ISignal {
     public:
         void createSignal(const SignalParams&) override {}
-        double next() override { return 0.0; }
+        Sample next() override { return Sample{}; }
     };
 }
 

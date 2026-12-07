@@ -15,8 +15,8 @@ void SineSignal::createSignal(const SignalParams& params) {
     peak += std::pow(2.0, params.intWidth - 1) - 1.0;
 }
 
-double SineSignal::next() {
+Sample SineSignal::next() {
     double wave = std::sin(2.0 * M_PI * freq * static_cast<double>(index) + phase);
     ++index;
-    return amp * peak * wave + offset;
+    return Sample{amp * peak * wave + offset, 0.0};
 }

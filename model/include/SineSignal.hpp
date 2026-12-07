@@ -6,7 +6,7 @@
 class SineSignal : public ISignal {
 public:
     void createSignal(const SignalParams& params) override;
-    double next() override;
+    Sample next() override;
 private:
     double amp;
     double peak;
