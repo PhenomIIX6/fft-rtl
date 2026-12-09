@@ -42,7 +42,7 @@ options_t Options::getOptions(PatternRegistry& patternRegistry) {
 
 void Options::addOptions() {
     app.add_option("-p,--pattern", signalName,
-                   "Signal pattern. Available: sine")
+                   "Signal pattern. Available: sine, square, triangle, sawtooth")
         ->required()
         ->type_name("name")
         ->group("Common options");
