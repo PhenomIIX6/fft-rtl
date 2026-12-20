@@ -107,3 +107,18 @@ TEST_CASE("Fixedpoint unary minus test") {
     Fixedpoint a(0x2800, fmt); // 0.625
     CHECK((-a).getDouble() == doctest::Approx(-0.625).epsilon(1e-6));
 }
+
+TEST_CASE("Fixedpoint string constructor test") {
+    Format fmt {16, 2};
+
+    CHECK(Fixedpoint("2800", 16, fmt).getDouble() == doctest::Approx(0.625).epsilon(1e-6));
+    CHECK(Fixedpoint("d800", 16, fmt).getDouble() == doctest::Approx(-0.625).epsilon(1e-6));
+
+    Format fmt17 {17, 3};
+    Fixedpoint negative("1abcd", 16, fmt17);
+    CHECK(negative.get().get_si() == -21555);
+    CHECK(negative.getHexStr() == "1abcd");
+
+    CHECK_THROWS_AS(Fixedpoint("abcd0", 16, fmt17), std::invalid_argument);
+    CHECK_THROWS_AS(Fixedpoint("zz", 16, fmt), std::invalid_argument);
+}

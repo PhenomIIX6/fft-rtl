@@ -16,6 +16,7 @@ Complex operator+(const Complex& a, const Complex& b);
 Complex operator-(const Complex& a, const Complex& b);
 Complex operator-(const Complex& a);
 Complex operator*(const Complex& a, const Complex& b);
+Complex negateModulo(const Complex& value);
 
 std::pair<Complex, Complex> butterfly(
     const IComplexFactory& factory,

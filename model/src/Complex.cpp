@@ -16,6 +16,10 @@ Complex operator-(const Complex& a) {
     return Complex(-a.re, -a.im);
 }
 
+Complex negateModulo(const Complex& value) {
+    return Complex(negateModulo(value.re), negateModulo(value.im));
+}
+
 Complex operator*(const Complex& a, const Complex& b) {
     const Format fa = a.re.getFormat();
     const Format fb = b.re.getFormat();

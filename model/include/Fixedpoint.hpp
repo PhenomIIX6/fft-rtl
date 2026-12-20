@@ -27,6 +27,7 @@ class Fixedpoint {
 public:
     Fixedpoint(uint64_t fixedpoint, Format fmt);
     Fixedpoint(mpz_class fixedpoint, Format fmt);
+    Fixedpoint(const std::string& code, int base, Format fmt);
     double getDouble() const;
     std::string getHexStr() const;
     mpz_class get() const;
@@ -40,3 +41,4 @@ Fixedpoint operator-(const Fixedpoint& a);
 Fixedpoint operator+(const Fixedpoint& a, const Fixedpoint& b);
 Fixedpoint operator-(const Fixedpoint& a, const Fixedpoint& b);
 Fixedpoint operator*(const Fixedpoint& a, const Fixedpoint& b);
+Fixedpoint negateModulo(const Fixedpoint& value);

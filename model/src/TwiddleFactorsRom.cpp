@@ -6,19 +6,6 @@
 
 namespace {
 
-Fixedpoint negateModulo(const Fixedpoint& value) {
-    const Format format = value.getFormat();
-    const mpz_class mod = mpz_class(1) << format.width();
-    mpz_class raw = (-value.get()) % mod;
-    if (raw < 0) {
-        raw += mod;
-    }
-    if (mpz_tstbit(raw.get_mpz_t(), format.width() - 1)) {
-        raw -= mod;
-    }
-    return Fixedpoint(raw, format);
-}
-
 Complex rotateTwiddle(const Complex& value, uint32_t control) {
     switch (control) {
         case 0:
@@ -55,6 +42,6 @@ TwiddleFactorsRom::TwiddleFactorsRom(const std::vector<Complex>& quadrant, uint3
     }
 }
 
-const Complex& TwiddleFactorsRom::operator[](size_t addr) const {
+const Complex& TwiddleFactorsRom::operator[](uint32_t addr) const {
     return table.at(addr);
 }

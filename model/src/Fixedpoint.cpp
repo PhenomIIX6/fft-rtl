@@ -18,6 +18,25 @@ Fixedpoint::Fixedpoint(uint64_t fixedpoint, Format format)
 Fixedpoint::Fixedpoint(mpz_class fixedpoint, Format format)
     : value(fixedpoint), fmt(format) {}
 
+Fixedpoint::Fixedpoint(const std::string& code, int base, Format format)
+    : fmt(format)
+{
+    mpz_class raw;
+    if (mpz_set_str(raw.get_mpz_t(), code.c_str(), base) != 0) {
+        throw std::invalid_argument("invalid fixed-point code");
+    }
+
+    const mpz_class limit = mpz_class(1) << format.width();
+    if (raw < 0 || raw >= limit) {
+        throw std::invalid_argument("fixed-point code does not fit format");
+    }
+
+    if (mpz_tstbit(raw.get_mpz_t(), format.width() - 1)) {
+        raw -= limit;
+    }
+    value = raw;
+}
+
 double Fixedpoint::getDouble() const {
     const int fracBits = static_cast<int>(fmt.width()) - static_cast<int>(fmt.intWidth());
     return std::ldexp(value.get_d(), -fracBits);
@@ -101,4 +120,17 @@ Fixedpoint operator*(const Fixedpoint& a, const Fixedpoint& b) {
     mpz_class bv = b.get();
 
     return Fixedpoint(av * bv, Format{intWidth + frac, intWidth});
+}
+
+Fixedpoint negateModulo(const Fixedpoint& value) {
+    const Format format = value.getFormat();
+    const mpz_class mod = mpz_class(1) << format.width();
+    mpz_class raw = (-value.get()) % mod;
+    if (raw < 0) {
+        raw += mod;
+    }
+    if (mpz_tstbit(raw.get_mpz_t(), format.width() - 1)) {
+        raw -= mod;
+    }
+    return Fixedpoint(raw, format);
 }

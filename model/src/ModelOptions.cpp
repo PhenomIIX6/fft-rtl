@@ -6,12 +6,15 @@ namespace {
 
 std::string validateModelN(const std::string& value) {
     try {
-        if (n < 8) {
+        size_t pos = 0;
+        const uint64_t n = std::stoull(value, &pos);
+        if (pos != value.size() || value[0] == '-' || n < 8) {
             return "must be >= 8 for model";
         }
     } catch (const std::exception&) {
         return "must be an unsigned integer";
     }
+    return "";
 }
 
 } // namespace
