@@ -1,79 +1,15 @@
-#include "Options.hpp"
+#include "GeneratorOptions.hpp"
 
-#include <cmath>
-#include <cstdlib>
-#include <iostream>
+void GeneratorOptions::addTo(CLI::App& app) {
+    common.addTo(app);
 
-Options::Options(int argc, char** argv)
-    : app("FFT-RTL generator"), argc(argc), argv(argv) {
-    addOptions();
-
-    app.footer(
-        "Examples:\n"
-        "  fft-gen --pattern sine --n 512 --frames 1 --width 16 --int-width 2 \\\n"
-        "          --freq 0.1 --amp 0.5 --phase 0 --offset 0 -o sine.hex\n"
-        "  fft-gen --pattern sine --n 8 --frames 1 --width 16 --int-width 2 \\\n"
-        "          --freq 0.125 --amp 1 --phase 0 --offset 0 -o sine.hex\n");
-}
-
-options_t Options::getOptions(PatternRegistry& patternRegistry) {
-    try {
-        app.parse(argc, argv);
-    } catch (const CLI::ParseError& e) {
-        std::exit(app.exit(e));
-    }
-
-    signalParams.n = options.n;
-    signalParams.frames = options.frames;
-    signalParams.width = options.width;
-    signalParams.intWidth = options.intWidth;
-    signalParams.falling = (direction == "falling");
-    signalParams.distribution = (distribution == "gaussian")
-                                    ? Distribution::Gaussian
-                                    : Distribution::Uniform;
-
-    ISignal& signal = patternRegistry.getSignal(signalName);
-    signal.createSignal(signalParams);
-
-    options.signal = &signal;
-
-    return options;
-}
-
-void Options::addOptions() {
     app.add_option("-p,--pattern", signalName,
                    "Signal pattern. Available: sine, square, triangle, sawtooth")
         ->required()
         ->type_name("name")
         ->group("Common options");
 
-    app.add_option("-n,--n", options.n,
-                   "FFT length, also the frame length. Power of two, >= 2")
-        ->required()
-        ->type_name("N")
-        ->group("Common options");
-
-    app.add_option("-f,--frames", options.frames,
-                   "Number of frames. Each frame contains n samples. >= 1")
-        ->required()
-        ->type_name("K")
-        ->group("Common options");
-
-    app.add_option("--width", options.width,
-                   "Bits per component. Range: 8..64")
-        ->required()
-        ->type_name("bits")
-        ->check(CLI::Range(8u, 64u))
-        ->group("Common options");
-
-    app.add_option("--int-width", options.intWidth,
-                   "Integer bits including sign. Range: 1..width-1")
-        ->required()
-        ->type_name("bits")
-        ->check(CLI::Range(1u, 63u))
-        ->group("Common options");
-
-    app.add_option("-o,--output", options.outPath,
+    app.add_option("-o,--output", outPath,
                    "Output hex file. Existing file is overwritten")
         ->required()
         ->type_name("FILE")
@@ -121,6 +57,7 @@ void Options::addOptions() {
                    "Sawtooth direction. Values: rising, falling")
         ->default_val("rising")
         ->capture_default_str()
+        ->type_name("value")
         ->check(CLI::IsMember({"rising", "falling"}))
         ->group("Signal options");
 
@@ -135,6 +72,7 @@ void Options::addOptions() {
                    "Noise distribution. Values: uniform, gaussian")
         ->default_val("uniform")
         ->capture_default_str()
+        ->type_name("name")
         ->check(CLI::IsMember({"uniform", "gaussian"}))
         ->group("Signal options");
 
@@ -159,4 +97,21 @@ void Options::addOptions() {
         ->capture_default_str()
         ->type_name("S")
         ->group("Signal options");
+}
+
+generator_options_t GeneratorOptions::get() const {
+    generator_options_t result;
+    result.common = common.get();
+    result.patternName = signalName;
+    result.signalParams = signalParams;
+    result.signalParams.n = result.common.n;
+    result.signalParams.frames = result.common.frames;
+    result.signalParams.width = result.common.width;
+    result.signalParams.intWidth = result.common.intWidth;
+    result.signalParams.falling = (direction == "falling");
+    result.signalParams.distribution = (distribution == "gaussian")
+                                        ? Distribution::Gaussian
+                                        : Distribution::Uniform;
+    result.outPath = outPath;
+    return result;
 }

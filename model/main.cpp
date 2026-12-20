@@ -1,5 +1,5 @@
 #include "Generator.hpp"
-#include "Options.hpp"
+#include "GeneratorOptions.hpp"
 #include "PatternRegistry.hpp"
 #include "SawtoothSignal.hpp"
 #include "SineSignal.hpp"
@@ -22,11 +22,23 @@ int main(int argc, char** argv) {
     registry.Registry("triangle", triangle);
     registry.Registry("sawtooth", sawtooth);
 
-    try {
-        Options options(argc, argv);
-        const options_t config = options.getOptions(registry);
+    CLI::App app{"FFT-RTL generator"};
+    GeneratorOptions options;
+    options.addTo(app);
 
-        Generator generator(config);
+    try {
+        app.parse(argc, argv);
+    } catch (const CLI::ParseError& e) {
+        return app.exit(e);
+    }
+
+    try {
+        generator_options_t config = options.get();
+
+        ISignal& signal = registry.getSignal(config.patternName);
+        signal.createSignal(config.signalParams);
+
+        Generator generator(config, signal);
         generator.run();
     } catch (const std::exception& e) {
         std::cerr << "error: " << e.what() << '\n';

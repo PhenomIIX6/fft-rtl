@@ -1,28 +1,22 @@
 #pragma once
 
 #include "CLI11.hpp"
+#include "CommonOptions.hpp"
 #include "OptionsData.hpp"
-#include "PatternRegistry.hpp"
 #include "SignalParams.hpp"
 
 #include <string>
 
-class Options {
+class GeneratorOptions {
 public:
-    Options(int argc, char** argv);
-    options_t getOptions(PatternRegistry& patternRegistry);
+    void addTo(CLI::App& app);
+    generator_options_t get() const;
 
 private:
-    void addOptions();
-
-    CLI::App app;
-    int argc;
-    char** argv;
-
+    CommonOptions common;
     std::string signalName;
-    options_t options;
     SignalParams signalParams;
-
+    std::string outPath;
     std::string direction = "rising";
     std::string distribution = "uniform";
 };
