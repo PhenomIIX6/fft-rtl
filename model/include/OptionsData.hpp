@@ -27,3 +27,15 @@ struct model_options_t {
     bool saturation = true;
     uint64_t radixOutScale = 1;
 };
+
+struct verifier_options_t {
+    bool metrics = false;
+    std::string simulator = "verilator";
+    std::string reportPath = "verify_report.json";
+    uint32_t timeoutSeconds = 600;
+};
+
+struct verify_options_t {
+    model_options_t model;
+    verifier_options_t verifier;
+};
