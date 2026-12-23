@@ -33,15 +33,16 @@ TEST_CASE("HexSampleWriter and HexSampleReader round-trip Q2.14") {
     }
 
     HexSampleReader reader(path, fmt);
-    std::vector<Complex> read = reader.read(2);
+    Frames read = reader.read(1, 2);
 
-    REQUIRE(read.size() == 2);
-    CHECK(read[0].re.getHexStr() == "2800");
-    CHECK(read[0].im.getHexStr() == "d800");
-    CHECK(read[0].re.getDouble() == doctest::Approx(0.625).epsilon(1e-6));
-    CHECK(read[0].im.getDouble() == doctest::Approx(-0.625).epsilon(1e-6));
-    CHECK(read[1].re.getHexStr() == "f000");
-    CHECK(read[1].im.getHexStr() == "0001");
+    REQUIRE(read.size() == 1);
+    REQUIRE(read[0].size() == 2);
+    CHECK(read[0][0].re.getHexStr() == "2800");
+    CHECK(read[0][0].im.getHexStr() == "d800");
+    CHECK(read[0][0].re.getDouble() == doctest::Approx(0.625).epsilon(1e-6));
+    CHECK(read[0][0].im.getDouble() == doctest::Approx(-0.625).epsilon(1e-6));
+    CHECK(read[0][1].re.getHexStr() == "f000");
+    CHECK(read[0][1].im.getHexStr() == "0001");
 
     std::remove(path.c_str());
 }
@@ -58,10 +59,11 @@ TEST_CASE("HexSampleReader supports width not multiple of 4") {
     writeTextFile(path, "0abc 1abc\n");
 
     HexSampleReader reader(path, fmt);
-    std::vector<Complex> samples = reader.read(1);
-    REQUIRE(samples.size() == 1);
-    CHECK(samples[0].re.getHexStr() == "0abc");
-    CHECK(samples[0].im.getHexStr() == "1abc");
+    Frames frames = reader.read(1, 1);
+    REQUIRE(frames.size() == 1);
+    REQUIRE(frames[0].size() == 1);
+    CHECK(frames[0][0].re.getHexStr() == "0abc");
+    CHECK(frames[0][0].im.getHexStr() == "1abc");
 
     std::remove(path.c_str());
 }
@@ -72,10 +74,11 @@ TEST_CASE("HexSampleReader accepts uppercase hex") {
     writeTextFile(path, "D800 2800\n");
 
     HexSampleReader reader(path, fmt);
-    std::vector<Complex> samples = reader.read(1);
-    REQUIRE(samples.size() == 1);
-    CHECK(samples[0].re.getHexStr() == "d800");
-    CHECK(samples[0].im.getHexStr() == "2800");
+    Frames frames = reader.read(1, 1);
+    REQUIRE(frames.size() == 1);
+    REQUIRE(frames[0].size() == 1);
+    CHECK(frames[0][0].re.getHexStr() == "d800");
+    CHECK(frames[0][0].im.getHexStr() == "2800");
 
     std::remove(path.c_str());
 }
@@ -83,7 +86,7 @@ TEST_CASE("HexSampleReader accepts uppercase hex") {
 TEST_CASE("HexSampleReader reports errors") {
     const Format fmt {16, 2};
 
-    CHECK_THROWS_AS(HexSampleReader("missing_hex_file.hex", fmt).read(1),
+    CHECK_THROWS_AS(HexSampleReader("missing_hex_file.hex", fmt).read(1, 1),
                     std::runtime_error);
 
     const std::string path = "hex_io_bad.hex";
@@ -91,31 +94,36 @@ TEST_CASE("HexSampleReader reports errors") {
     writeTextFile(path, "2800 d800\n");
     {
         HexSampleReader reader(path, fmt);
-        CHECK_THROWS_AS(reader.read(2), std::runtime_error);
+        CHECK_THROWS_AS(reader.read(1, 2), std::runtime_error);
     }
 
     writeTextFile(path, "123 456\n");
     {
         HexSampleReader reader(path, fmt);
-        CHECK_THROWS_AS(reader.read(1), std::runtime_error);
+        CHECK_THROWS_AS(reader.read(1, 1), std::runtime_error);
     }
 
     writeTextFile(path, "zz00 0000\n");
     {
         HexSampleReader reader(path, fmt);
-        CHECK_THROWS_AS(reader.read(1), std::runtime_error);
+        CHECK_THROWS_AS(reader.read(1, 1), std::runtime_error);
     }
 
     writeTextFile(path, "2800\n");
     {
         HexSampleReader reader(path, fmt);
-        CHECK_THROWS_AS(reader.read(1), std::runtime_error);
+        CHECK_THROWS_AS(reader.read(1, 1), std::runtime_error);
     }
 
     writeTextFile(path, "2800 0000\n2800 0000\n");
     {
         HexSampleReader reader(path, fmt);
-        CHECK_THROWS_AS(reader.read(1), std::runtime_error);
+        CHECK_THROWS_AS(reader.read(1, 1), std::runtime_error);
+    }
+
+    {
+        HexSampleReader reader(path, fmt);
+        CHECK_THROWS_AS(reader.read(1, 0), std::invalid_argument);
     }
 
     std::remove(path.c_str());

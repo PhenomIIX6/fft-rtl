@@ -22,31 +22,46 @@ Fixedpoint HexSampleReader::parseComponent(const std::string& token) const {
     }
 }
 
-std::vector<Complex> HexSampleReader::read(uint64_t expectedSamples) const {
+Frames HexSampleReader::read(uint64_t expectedFrames, uint32_t frameSize) const {
+    if (frameSize == 0) {
+        throw std::invalid_argument("hex input: frame size must be > 0");
+    }
+
     std::ifstream file(path);
     if (!file) {
         throw std::runtime_error("hex input: cannot open " + path);
     }
 
-    std::vector<Complex> samples;
+    Frames frames;
+    frames.reserve(static_cast<size_t>(expectedFrames));
+
     std::string reToken;
     std::string imToken;
+    uint64_t sampleCount = 0;
 
     while (file >> reToken) {
         if (!(file >> imToken)) {
             throw std::runtime_error("hex input: odd number of tokens");
         }
 
-        samples.emplace_back(
+        if (sampleCount % frameSize == 0) {
+            frames.emplace_back();
+        }
+
+        frames.back().emplace_back(
             parseComponent(reToken),
             parseComponent(imToken));
+        ++sampleCount;
     }
 
-    if (samples.size() != expectedSamples) {
+    const uint64_t expectedSamples = expectedFrames * frameSize;
+    if (sampleCount != expectedSamples) {
         throw std::runtime_error(
-            "hex input: expected " + std::to_string(expectedSamples) +
-            " samples, got " + std::to_string(samples.size()));
+            "hex input: expected frames=" + std::to_string(expectedFrames) +
+            " frame_size=" + std::to_string(frameSize) +
+            " (" + std::to_string(expectedSamples) + " samples), got " +
+            std::to_string(sampleCount) + " samples");
     }
 
-    return samples;
+    return frames;
 }

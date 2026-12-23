@@ -7,11 +7,14 @@
 #include <string>
 #include <vector>
 
+using Frame = std::vector<Complex>;
+using Frames = std::vector<Frame>;
+
 class HexSampleReader {
 public:
     HexSampleReader(const std::string& path, Format format);
 
-    std::vector<Complex> read(uint64_t expectedSamples) const;
+    Frames read(uint64_t expectedFrames, uint32_t frameSize) const;
 
 private:
     Fixedpoint parseComponent(const std::string& token) const;

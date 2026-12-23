@@ -48,21 +48,17 @@ int main(int argc, char** argv) {
                 format, config.saturation, config.radixOutScale);
         }
 
-        const uint64_t expectedSamples = config.common.frames * config.common.n;
         HexSampleReader reader(config.inputPath, format);
-        const std::vector<Complex> input = reader.read(expectedSamples);
+        const Frames frames = reader.read(config.common.frames, n);
 
         HexSampleWriter writer(outputPath);
-        const FftModel model(n, *factory, twiddles);
+        FftModel model(n, *factory, twiddles);
 
-        for (uint64_t frame = 0; frame < config.common.frames; ++frame) {
-            const size_t offset = static_cast<size_t>(frame * config.common.n);
-            const std::vector<Complex> frameInput(
-                input.begin() + offset,
-                input.begin() + offset + n);
+        for (uint64_t frame = 0; frame < frames.size(); ++frame) {
+            model.startFrame(frames[frame]);
+            while (model.next()) {}
 
-            const std::vector<Complex> frameOutput = model.transformFrame(frameInput);
-            for (const Complex& sample : frameOutput) {
+            for (const Complex& sample : model.result()) {
                 writer.write(sample);
             }
         }
