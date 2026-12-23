@@ -1,17 +1,8 @@
 #pragma once
 
-#include "SignalParams.hpp"
-#include "ISignal.hpp"
+#include "PeriodicSignal.hpp"
 
-class SineSignal : public ISignal {
-public:
-    void createSignal(const SignalParams& params) override;
-    Sample next() override;
+class SineSignal : public PeriodicSignal {
 private:
-    double amp;
-    double peak;
-    double offset;
-    double freq;
-    double phase;
-    uint64_t index;
+    double shape(double phaseTurns) const override;
 };

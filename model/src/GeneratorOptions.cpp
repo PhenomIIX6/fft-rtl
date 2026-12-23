@@ -4,7 +4,7 @@ void GeneratorOptions::addTo(CLI::App& app) {
     common.addTo(app);
 
     app.add_option("-p,--pattern", signalName,
-                   "Signal pattern. Available: sine, square, triangle, sawtooth")
+                   "Signal pattern. Available: sine, square, triangle, sawtooth, random")
         ->required()
         ->type_name("name")
         ->group("Common options");

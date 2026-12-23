@@ -1,6 +1,7 @@
 #include "Generator.hpp"
 #include "GeneratorOptions.hpp"
 #include "PatternRegistry.hpp"
+#include "RandomSignal.hpp"
 #include "SawtoothSignal.hpp"
 #include "SineSignal.hpp"
 #include "SquareSignal.hpp"
@@ -16,11 +17,13 @@ int main(int argc, char** argv) {
     SquareSignal square;
     TriangleSignal triangle;
     SawtoothSignal sawtooth;
+    RandomSignal random;
 
     registry.Registry("sine", sine);
     registry.Registry("square", square);
     registry.Registry("triangle", triangle);
     registry.Registry("sawtooth", sawtooth);
+    registry.Registry("random", random);
 
     CLI::App app{"FFT-RTL generator"};
     GeneratorOptions options;

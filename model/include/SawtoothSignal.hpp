@@ -1,19 +1,13 @@
 #pragma once
 
-#include "ISignal.hpp"
-#include "SignalParams.hpp"
+#include "PeriodicSignal.hpp"
 
-class SawtoothSignal : public ISignal {
+class SawtoothSignal : public PeriodicSignal {
 public:
     void createSignal(const SignalParams& params) override;
-    Sample next() override;
 
 private:
-    double amp;
-    double peak;
-    double offset;
-    double freq;
-    double phase;
-    bool falling;
-    uint64_t index;
+    double shape(double phaseTurns) const override;
+
+    bool falling = false;
 };
