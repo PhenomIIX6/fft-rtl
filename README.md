@@ -66,6 +66,13 @@ The following parameters can be overridden when invoking `make`.
 | `SATURATION`        | `1`                                    | 0 - use saturation after "butterfly", 1 - do not use saturation after "butterfly" |
 | `RADIX_OUT_SCALE`   | `1`                                    | Value of shift after "butterfly" |
 
+## Software Model
+
+The `model/` directory contains a C++17 reference model, a test-signal
+generator and a Verilator-based verifier for the RTL core. See
+[`model/README.md`](model/README.md) for build instructions, CLI options and
+example files.
+
 ## Quick Start
 
 Run the default flow:
