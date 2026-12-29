@@ -131,6 +131,7 @@ Accepts all `fft-model` options plus:
 |--------|---------|-------------|
 | `--sim <name>` | `verilator` | Simulator (`questa` is parsed but not supported yet) |
 | `--report <FILE>` | `verify_report.json` | Report file path; the report format is plain text |
+| `--vcd <FILE>` | off | Write a VCD waveform trace to `FILE` |
 | `--timeout <seconds>` | `600` | Real-time simulation timeout |
 | `--metrics` | off | Accepted by the CLI, but metrics are not implemented yet |
 
@@ -146,6 +147,16 @@ PASS
 
 The report contains one `mismatch ...` or `count_mismatch ...` line per
 difference and a final `summary ...` line.
+
+To write a VCD waveform trace, pass the `--vcd` option:
+
+```bash
+./model/fft-verify --input model/examples/sine_n8.hex \
+    --twiddle-file model/examples/twiddle_factors_n8_w16_i2.bin \
+    --n 8 --frames 1 --width 16 --int-width 2 --report /tmp/verify_report.txt \
+    --vcd wave.vcd
+gtkwave wave.vcd
+```
 
 **Important:** the RTL ROM reads `./twiddle_factors.bin` relative to the
 current working directory. It must contain the twiddle table for the same

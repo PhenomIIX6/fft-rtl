@@ -16,5 +16,6 @@ private:
     bool metrics = false;
     std::string simulator = "verilator";
     std::string reportPath = "verify_report.json";
+    std::string vcdPath;
     uint32_t timeoutSeconds = 600;
 };

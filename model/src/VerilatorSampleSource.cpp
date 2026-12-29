@@ -12,6 +12,7 @@
 #include <cstdint>
 #include <memory>
 #include <stdexcept>
+#include <string>
 #include <vector>
 
 namespace {
@@ -63,7 +64,9 @@ uint64_t getWideBits(
 
 class VerilatorSampleSource::Impl {
 public:
-    Impl(const model_options_t& modelOptions, std::chrono::seconds timeout)
+    Impl(const model_options_t& modelOptions,
+         std::chrono::seconds timeout,
+         const std::string& vcdPath)
         : n(static_cast<uint32_t>(modelOptions.common.n)),
           format(modelOptions.common.width, modelOptions.common.intWidth),
           width(static_cast<uint32_t>(modelOptions.common.width)),
@@ -76,8 +79,24 @@ public:
         contextp->commandArgs(1, args);
         contextp->traceEverOn(true);
 
+        if (!vcdPath.empty()) {
+            top->trace(tfp.get(), 1);
+            tfp->open(vcdPath.c_str());
+            if (!tfp->isOpen()) {
+                throw std::runtime_error(
+                    std::string("cannot open VCD file: ") + vcdPath);
+            }
+            traceEnabled = true;
+        }
+
         reset();
         deadline = Clock::now() + timeout;
+    }
+
+    ~Impl() {
+        if (traceEnabled) {
+            tfp->close();
+        }
     }
 
     void startFrame(const std::vector<Complex>& frame) {
@@ -156,6 +175,7 @@ private:
     std::unique_ptr<VerilatedContext> contextp;
     std::unique_ptr<Vtop> top;
     std::unique_ptr<VerilatedVcdC> tfp;
+    bool traceEnabled = false;
 
     uint64_t cycle = 0;
     uint64_t frameIndex = 0;
@@ -173,7 +193,9 @@ private:
         top->clk = 0;
         contextp->timeInc(1);
         top->eval();
-        tfp->dump(contextp->time());
+        if (traceEnabled) {
+            tfp->dump(contextp->time());
+        }
 
         TickState state;
         state.inputAccepted = (top->s_tvalid != 0) && (top->s_tready != 0);
@@ -192,7 +214,9 @@ private:
         top->clk = 1;
         contextp->timeInc(1);
         top->eval();
-        tfp->dump(contextp->time());
+        if (traceEnabled) {
+            tfp->dump(contextp->time());
+        }
 
         ++cycle;
         if (check) {
@@ -248,8 +272,9 @@ private:
 
 VerilatorSampleSource::VerilatorSampleSource(
     const model_options_t& modelOptions,
-    std::chrono::seconds timeout)
-    : impl(std::make_unique<Impl>(modelOptions, timeout)) {}
+    std::chrono::seconds timeout,
+    const std::string& vcdPath)
+    : impl(std::make_unique<Impl>(modelOptions, timeout, vcdPath)) {}
 
 VerilatorSampleSource::~VerilatorSampleSource() = default;
 

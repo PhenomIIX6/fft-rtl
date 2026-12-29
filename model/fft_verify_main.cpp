@@ -59,7 +59,8 @@ int main(int argc, char** argv) {
         FftModel model(n, *factory, twiddles);
         VerilatorSampleSource rtl(
             config.model,
-            std::chrono::seconds(config.verifier.timeoutSeconds));
+            std::chrono::seconds(config.verifier.timeoutSeconds),
+            config.verifier.vcdPath);
 
         TextReportWriter report(config.verifier.reportPath, format);
         Verifier verifier(model, rtl, report, format);

@@ -5,13 +5,15 @@
 
 #include <chrono>
 #include <memory>
+#include <string>
 #include <vector>
 
 class VerilatorSampleSource : public ISampleSource {
 public:
     VerilatorSampleSource(
         const model_options_t& modelOptions,
-        std::chrono::seconds timeout);
+        std::chrono::seconds timeout,
+        const std::string& vcdPath = {});
 
     ~VerilatorSampleSource() override;
 

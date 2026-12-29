@@ -24,6 +24,11 @@ void VerifierOptions::addTo(CLI::App& app) {
         ->type_name("FILE")
         ->group("Verifier options");
 
+    app.add_option("--vcd", vcdPath,
+                   "Write a VCD waveform trace to FILE")
+        ->type_name("FILE")
+        ->group("Verifier options");
+
     app.add_option("--timeout", timeoutSeconds,
                    "Simulation timeout in seconds")
         ->default_val(600)
@@ -39,6 +44,7 @@ verify_options_t VerifierOptions::get() const {
     result.verifier.metrics = metrics;
     result.verifier.simulator = simulator;
     result.verifier.reportPath = reportPath;
+    result.verifier.vcdPath = vcdPath;
     result.verifier.timeoutSeconds = timeoutSeconds;
     return result;
 }
