@@ -21,7 +21,9 @@ module control_unit #(
     output logic ram_export_en
 );
 
-    logic ram_init_stall;
+    // Latched when the next frame's init completes during Export.
+    // Tells Export whether to go straight to Radix or finish init in Init.
+    logic init_done_in_export;
 
     typedef enum logic [1:0] {  
         Init,
@@ -37,7 +39,7 @@ module control_unit #(
             Radix: nextstate = radix_done ? Export : Radix;
             Export: begin
                 if (ram_export_done) begin
-                    nextstate = ram_init_en ? Init : Radix;
+                    nextstate = (!init_done_in_export && !ram_init_done) ? Init : Radix;
                 end
                 else begin 
                     nextstate = Export;
@@ -60,21 +62,21 @@ module control_unit #(
             end
             Export: begin
                 ram_export_en = 1'b1;
-                ram_init_en = !ram_init_stall;
+                ram_init_en = !init_done_in_export;
             end
         endcase
     end
 
     always_ff @(posedge clk or negedge arst_n) begin
         if (!arst_n) begin
-            ram_init_stall <= 'b0;
+            init_done_in_export <= 'b0;
         end
         else begin
             if (state == Export && ram_init_done) begin
-                ram_init_stall <= 1'b1;
+                init_done_in_export <= 1'b1;
             end
-            else begin
-                ram_init_stall <= 'b0;
+            else if (state != Export) begin
+                init_done_in_export <= 'b0;
             end
         end
     end
