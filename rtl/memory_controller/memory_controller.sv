@@ -10,7 +10,7 @@ module memory_controller #(
 
     // CONTROL UNIT <-> MEMORY CONTROLLER INTF
     input logic ram_init_en,
-    input logic radix_en,
+    input logic radix_active,
     input logic radix_done,
     input logic ram_export_en,
 
@@ -170,7 +170,7 @@ module memory_controller #(
             end
         end
 
-        if (radix_en || radix_stall) begin
+        if (radix_active) begin
             // RAM 0
             ram0_addr_0 = pp_ram0_addr_0; 
             ram0_addr_1 = pp_ram0_addr_1; 

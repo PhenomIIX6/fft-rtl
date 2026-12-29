@@ -15,6 +15,7 @@ module control_unit #(
     input  logic radix_done,
     input  logic radix_stall,
     output logic radix_en,
+    output logic radix_active,
 
     // RAM EXPORT INTF
     input  logic ram_export_done,
@@ -31,6 +32,8 @@ module control_unit #(
         Export
     } state_t;
     state_t state, nextstate;
+
+    assign radix_active = (state == Radix);
 
     always_comb begin
         nextstate = state;

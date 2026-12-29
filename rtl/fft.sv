@@ -29,7 +29,7 @@ module fft #(
 
     // CONTROL UNIT
     logic ram_init_done, ram_init_en;
-    logic radix_done, radix_stall, radix_en;
+    logic radix_done, radix_stall, radix_en, radix_active;
     logic ram_export_done, ram_export_en;
 
     control_unit #(
@@ -47,6 +47,7 @@ module fft #(
         .radix_done(radix_done),
         .radix_stall(radix_stall),
         .radix_en(radix_en),
+        .radix_active(radix_active),
 
         // RAM EXPORT INTF
         .ram_export_done(ram_export_done),
@@ -196,7 +197,7 @@ module fft #(
 
         // CONTROL UNIT <-> MEMORY CONTROLLER INTF
         .ram_init_en(ram_init_en),
-        .radix_en(radix_en),
+        .radix_active(radix_active),
         .radix_done(radix_done),
         .ram_export_en(ram_export_en),
 
