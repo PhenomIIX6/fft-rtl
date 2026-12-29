@@ -64,5 +64,6 @@ module ram_init_unit #(
         end
     end 
 
-    assign s_tready = !done && en;
+    assign s_tready = !done && en && !(ram_wr_en && ram_wr_addr == N-1);
+
 endmodule
